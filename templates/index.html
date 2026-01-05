@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Event Management System</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: #f5f7fa;
+      color: #2d3748;
+      line-height: 1.6;
+    }
+
+    header {
+      background: #1a202c;
+      color: white;
+      padding: 1rem 2rem;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .header-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: #4299e1;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .user-status {
+      font-size: 0.9rem;
+      color: #a0aec0;
+    }
+
+    nav {
+      background: white;
+      border-bottom: 1px solid #e2e8f0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      display: flex;
+      gap: 2rem;
+    }
+
+    .nav-link {
+      padding: 1rem 0;
+      color: #4a5568;
+      text-decoration: none;
+      font-weight: 500;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: #2b6cb0;
+      border-bottom-color: #4299e1;
+    }
+
+    .main-content {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 2rem;
+    }
+
+    .section {
+      display: none;
+      animation: fadeIn 0.3s ease-in;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-header {
+      margin-bottom: 1.5rem;
+    }
+
+    .section-title {
+      font-size: 1.75rem;
+      font-weight: 600;
+      color: #1a202c;
+      margin-bottom: 0.5rem;
+    }
+
+    .section-subtitle {
+      color: #718096;
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: white;
+      border-radius: 8px;
+      padding: 2rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      color: #2d3748;
+      font-size: 0.9rem;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid #cbd5e0;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      transition: border-color 0.2s;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #4299e1;
+      box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.1);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: #4299e1;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #3182ce;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 6px rgba(66, 153, 225, 0.3);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .events-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .event-card {
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      transition: all 0.2s;
+    }
+
+    .event-card:hover {
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      transform: translateY(-2px);
+    }
+
+    .event-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 1.5rem;
+      color: white;
+    }
+
+    .event-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .event-id {
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+
+    .event-body {
+      padding: 1.5rem;
+    }
+
+    .event-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .info-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    .info-label {
+      font-weight: 500;
+      color: #4a5568;
+      min-width: 80px;
+    }
+
+    .info-value {
+      color: #2d3748;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      background: #e6fffa;
+      color: #234e52;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: #718096;
+    }
+
+    .empty-state-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    .alert {
+      padding: 1rem;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    .alert.success {
+      background: #c6f6d5;
+      color: #22543d;
+      border: 1px solid #9ae6b4;
+    }
+
+    .alert.error {
+      background: #fed7d7;
+      color: #742a2a;
+      border: 1px solid #fc8181;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 768px) {
+      .nav-content {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .events-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .header-content {
+        flex-direction: column;
+        gap: 0.5rem;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-content">
+      <div class="logo">
+        <div class="logo-icon">EM</div>
+        <span>Event Management</span>
+      </div>
+      <div class="user-status" id="userStatus">
+        Not logged in
+      </div>
+    </div>
+  </header>
+
+  <nav>
+    <div class="nav-content">
+      <a href="#register" class="nav-link active" data-section="register">Register/Login</a>
+      <a href="#create-event" class="nav-link" data-section="create-event">Create Event</a>
+      <a href="#view-events" class="nav-link" data-section="view-events">Browse Events</a>
+      <a href="#register-event" class="nav-link" data-section="register-event">Register for Event</a>
+    </div>
+  </nav>
+
+  <div class="main-content">
+    <!-- Registration Section -->
+    <div class="section active" id="register">
+      <div class="section-header">
+        <h1 class="section-title">Welcome!</h1>
+        <p class="section-subtitle">Register or login to get started with event management</p>
+      </div>
+      <div class="card">
+        <form id="userForm">
+          <div class="form-group">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" name="name" placeholder="Enter your full name" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="email">Email Address</label>
+              <input type="email" id="email" name="email" placeholder="you@example.com" required>
+            </div>
+            <div class="form-group">
+              <label for="phone">Phone Number</label>
+              <input type="tel" id="phone" name="phone" placeholder="+1 (555) 000-0000" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="role">Role</label>
+              <select id="role" name="role" required>
+                <option value="">Select your role</option>
+                <option value="organizer">Event Organizer</option>
+                <option value="attendee">Event Attendee</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="password">Password</label>
+              <input type="password" id="password" name="password" placeholder="Enter password" required>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Register / Login</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Create Event Section -->
+    <div class="section" id="create-event">
+      <div class="section-header">
+        <h1 class="section-title">Create Event</h1>
+        <p class="section-subtitle">Organize and manage your events</p>
+      </div>
+      <div class="card">
+        <form id="eventForm">
+          <div class="form-group">
+            <label for="event_name">Event Name</label>
+            <input type="text" id="event_name" name="event_name" placeholder="Enter event name" required>
+          </div>
+          <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" placeholder="Describe your event..."></textarea>
+          </div>
+          <div class="form-group">
+            <label for="venue">Venue</label>
+            <input type="text" id="venue" name="venue" placeholder="Event location" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="start_date">Start Date</label>
+              <input type="date" id="start_date" name="start_date" required>
+            </div>
+            <div class="form-group">
+              <label for="end_date">End Date</label>
+              <input type="date" id="end_date" name="end_date" required>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Create Event</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- View Events Section -->
+    <div class="section" id="view-events">
+      <div class="section-header">
+        <h1 class="section-title">Browse Events</h1>
+        <p class="section-subtitle">Discover upcoming events</p>
+      </div>
+      <div class="events-grid" id="eventList">
+        <div class="empty-state">
+          <div class="empty-state-icon">📅</div>
+          <p>Loading events...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Register for Event Section -->
+    <div class="section" id="register-event">
+      <div class="section-header">
+        <h1 class="section-title">Register for Event</h1>
+        <p class="section-subtitle">Sign up to attend an event</p>
+      </div>
+      <div class="card">
+        <form id="registerEventForm">
+          <div class="form-group">
+            <label for="reg_user_id">Your User ID</label>
+            <input type="text" id="reg_user_id" name="user_id" placeholder="Enter your user ID" required>
+          </div>
+          <div class="form-group">
+            <label for="reg_event_id">Event ID</label>
+            <input type="text" id="reg_event_id" name="event_id" placeholder="Enter event ID" required>
+          </div>
+          <button type="submit" class="btn btn-primary">Register for Event</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Navigation
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const sectionId = link.dataset.section;
+        
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+        
+        document.getElementById(sectionId).classList.add('active');
+        link.classList.add('active');
+      });
+    });
+
+    // Update user status
+    function updateUserStatus() {
+      const userId = localStorage.getItem('current_user_id');
+      const userName = localStorage.getItem('current_user_name');
+      const statusEl = document.getElementById('userStatus');
+      
+      if (userId && userName) {
+        statusEl.textContent = `Logged in as ${userName} (ID: ${userId})`;
+      } else {
+        statusEl.textContent = 'Not logged in';
+      }
+    }
+
+    // User Registration/Login Form
+    document.getElementById('userForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData);
+      
+      try {
+        const response = await fetch('/register_user', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(data)
+        });
+        const result = await response.json();
+        
+        alert(result.message);
+        
+        if (result.status === 'success') {
+          localStorage.setItem('current_user_id', result.user_id);
+          localStorage.setItem('current_user_name', data.name);
+          updateUserStatus();
+          e.target.reset();
+          
+          // Auto-fill user ID in registration form
+          document.getElementById('reg_user_id').value = result.user_id;
+        }
+      } catch (error) {
+        alert('Error: ' + error.message);
+      }
+    });
+
+    // Create Event Form
+    document.getElementById('eventForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData);
+      
+      const userId = localStorage.getItem('current_user_id');
+      if (!userId) {
+        alert('Please register/login first!');
+        return;
+      }
+      data.created_by = userId;
+      
+      try {
+        const response = await fetch('/create_event', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(data)
+        });
+        const result = await response.json();
+        
+        alert(result.message);
+        
+        if (result.status === 'success') {
+          e.target.reset();
+          loadEvents();
+        }
+      } catch (error) {
+        alert('Error: ' + error.message);
+      }
+    });
+
+    // Register for Event Form
+    document.getElementById('registerEventForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData);
+      
+      try {
+        const response = await fetch('/register_event', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(data)
+        });
+        const result = await response.json();
+        
+        alert(result.message);
+        
+        if (result.status === 'success') {
+          e.target.reset();
+        }
+      } catch (error) {
+        alert('Error: ' + error.message);
+      }
+    });
+
+    // Load events
+    async function loadEvents() {
+      try {
+        const response = await fetch('/get_events');
+        const events = await response.json();
+        const eventList = document.getElementById('eventList');
+        
+        if (events.length === 0) {
+          eventList.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-icon">📅</div>
+              <p>No events available yet</p>
+            </div>
+          `;
+          return;
+        }
+        
+        let html = '';
+        events.forEach(event => {
+          html += `
+            <div class="event-card">
+              <div class="event-header">
+                <div class="event-title">${event.event_name}</div>
+                <div class="event-id">Event ID: ${event.event_id}</div>
+              </div>
+              <div class="event-body">
+                <div class="event-info">
+                  ${event.description ? `<div class="info-row"><span class="info-value">${event.description}</span></div>` : ''}
+                  <div class="info-row">
+                    <span class="info-label">📍 Venue:</span>
+                    <span class="info-value">${event.venue}</span>
+                  </div>
+                  <div class="info-row">
+                    <span class="info-label">📅 Starts:</span>
+                    <span class="info-value">${event.start_date}</span>
+                  </div>
+                  <div class="info-row">
+                    <span class="info-label">📅 Ends:</span>
+                    <span class="info-value">${event.end_date}</span>
+                  </div>
+                  <div class="info-row">
+                    <span class="badge">Created ${new Date(event.created_at).toLocaleDateString()}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+        eventList.innerHTML = html;
+      } catch (error) {
+        document.getElementById('eventList').innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">⚠️</div>
+            <p>Error loading events</p>
+          </div>
+        `;
+      }
+    }
+
+    // Initialize
+    updateUserStatus();
+    loadEvents();
+  </script>
+
+</body>
+</html>
